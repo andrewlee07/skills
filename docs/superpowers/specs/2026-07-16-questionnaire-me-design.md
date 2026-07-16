@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Create a portable `questionnaire-me` agent skill that stress-tests a plan or design by presenting the anticipated decision tree as one structured questionnaire. Unlike a sequential grilling session, the skill gives the user the questions up front while preserving conditional branches: an answer can make later questions applicable or inapplicable.
+Create a portable `questionnaire-me` agent skill that stress-tests a plan or design by mapping the anticipated decision tree up front, then asking its detailed questions in manageable adaptive portions. Unlike a sequential grilling session, the user can see every anticipated line of inquiry before answering while conditional branches expand only when relevant.
 
 The skill is planning-only. It must not implement the plan being discussed until the user separately confirms that the shared understanding is complete and asks to proceed.
 
@@ -32,11 +32,13 @@ Use the current conversation as the initial brief. If a codebase or document set
 3. **Explore divergently.** Deliberately examine the proposal from several independent directions before converging on questions. Challenge the obvious framing, surface counterfactuals, and look for second-order effects, failure paths, edge cases, and neglected stakeholders.
 4. **Build a decision graph.** Identify root decisions, dependent decisions, mutually exclusive branches, and convergence points across those directions. Remove questions that are already answered by evidence or prior conversation.
 5. **Check the graph.** Put prerequisites before dependants, break circular dependencies, and ensure every conditional question has an explicit activation rule.
-6. **Present one questionnaire.** Show all currently anticipated root and branch questions in a single response. Group them by topic and number them uniquely.
-7. **Evaluate the answers.** Normalize compact answers, prose, accepted recommendations, `unsure`, `N/A`, and skipped branches. Re-evaluate the graph whenever a parent answer changes.
-8. **Resolve exceptional gaps.** Send one additional, smaller questionnaire only if answers contradict each other, omit an applicable required decision, or reveal a genuinely new branch that could not reasonably have been anticipated.
-9. **Synthesize shared understanding.** Summarize settled decisions, accepted recommendations, assumptions, unresolved items, and deliberately excluded branches.
-10. **Stop at confirmation.** Ask whether the shared understanding is correct. Do not implement the underlying plan as part of this skill.
+6. **Show the coverage map.** Present every anticipated direction and branch at a useful summary level so the user can inspect the scope before answering detailed questions.
+7. **Ask the next portion.** Begin with high-leverage root decisions, then expand only active branches in bounded portions.
+8. **Evaluate and revisit.** Normalize compact answers, prose, accepted recommendations, `unsure`, `N/A`, and skipped branches. Re-evaluate the graph whenever an answer changes and revisit earlier decisions when later evidence invalidates an assumption.
+9. **Continue until stable.** After every portion, report decision-graph progress and generate the next smallest useful portion of active material questions.
+10. **Resolve exceptional gaps.** Add a new branch only if answers contradict each other, omit an applicable required decision, or reveal something that could not reasonably have been anticipated.
+11. **Synthesize shared understanding.** Summarize settled decisions, accepted recommendations, assumptions, unresolved items, and deliberately excluded branches.
+12. **Stop at confirmation.** Ask whether the shared understanding is correct. Do not implement the underlying plan as part of this skill.
 
 ## Divergent Coverage Pass
 
@@ -58,9 +60,41 @@ This is a perspective checklist, not a mandatory section list. Include a questio
 
 After the separate passes, connect cross-direction dependencies. For example, a user-role answer may activate privacy questions, a rollout choice may activate migration questions, or a failure-recovery requirement may invalidate an otherwise preferred architecture.
 
+## Coverage Map and Portioning
+
+“Up front” applies to the **coverage map**, not to every fully expanded question. A plan that might require 30 sequential grilling questions can produce far more conditional questions when every branch is made explicit; dumping all of them at once would obscure the important decisions.
+
+The initial coverage map must:
+
+- name every anticipated direction and major branch;
+- distinguish always-relevant areas from conditional branches;
+- show important dependencies between areas;
+- identify which root answers will determine later applicability;
+- stay concise enough to scan before the first portion.
+
+After the map, ask detailed questions in portions of roughly 15–25 questions. Use fewer when decisions are complex and more only when each question is brief. A portion must be internally coherent and should resolve one or more connected parts of the decision graph.
+
+Portion order is adaptive:
+
+1. Ask high-leverage root questions first.
+2. Recompute active, inactive, and pending branches.
+3. Ask the smallest coherent set of active material questions next.
+4. Continue until no active material question remains unanswered and no contradiction remains unresolved.
+
+Do not pre-expand inactive branches merely to reach a target portion size. Do not hide a new line of inquiry: add it visibly to the coverage map and explain which answer revealed it.
+
+After each portion, show a compact progress ledger:
+
+- `settled`: answered decisions still valid;
+- `active`: relevant branches awaiting questions or answers;
+- `inactive`: branches excluded by current answers;
+- `pending`: branches whose conditions are not yet settled;
+- `revisit`: earlier answers whose assumptions may no longer hold;
+- `new`: directions discovered after the initial map.
+
 ## Questionnaire Contract
 
-Begin each questionnaire with concise answering instructions. Support answers such as:
+Begin each portion with concise answering instructions. Support answers such as:
 
 ```text
 Accept all recommendations except Q5=C and Q12=unsure.
@@ -91,7 +125,7 @@ Who owns a shared workspace?
 **Recommendation:** B — it survives individual staff changes.
 ```
 
-Do not require an answer to an inactive question. The user may answer a conditional question pre-emptively; retain that answer provisionally and apply it only if its condition becomes true.
+Number questions stably across portions; never renumber earlier questions. Do not require an answer to an inactive question. The user may answer a conditional question pre-emptively; retain that answer provisionally and apply it only if its condition becomes true.
 
 ## Conditional-Relevance Rules
 
@@ -112,18 +146,30 @@ Apply these rules after every answer set:
 - If applicability depends on free text, state the interpretation used and ask a follow-up only when that interpretation materially changes the plan.
 - If dependencies form a cycle, combine the decisions or promote one to an explicit root question before presenting the questionnaire.
 
-The complete anticipated graph remains visible up front, but conditional sections should be visually subordinate so the user can skip them easily.
+The complete anticipated graph remains visible in the coverage map. Fully expand only the branch questions that belong in the current portion.
+
+## Revisit Rules
+
+Later answers can change the meaning or validity of earlier answers. Revisit an earlier decision when:
+
+- its stated activation condition becomes false;
+- an assumption used in its recommendation is contradicted;
+- a new constraint removes the selected option;
+- a cross-direction dependency creates an inconsistency;
+- the user explicitly changes an ancestor decision.
+
+When revisiting, explain the trigger, show the affected earlier answer, and ask for confirmation or replacement in the next portion. Do not silently rewrite the decision history. Recompute all descendants after the revised answer and update the progress ledger.
 
 ## Follow-Up Boundary
 
-The promise is “all reasonably foreseeable questions up front,” not “never ask another question under any circumstances.” A follow-up questionnaire is allowed only when:
+The promise is “all reasonably foreseeable lines of inquiry up front,” not “every detailed question in the first message” or “never add another branch.” A branch outside the initial coverage map is allowed only when:
 
 - an active required question was unanswered;
 - answers directly contradict each other;
 - free text introduces a new requirement or branch;
 - an answer is too ambiguous to determine material applicability.
 
-Do not ask follow-ups merely to explore optional detail, repeat answered questions, or reopen a settled decision. Batch all necessary follow-ups together.
+Do not add branches merely to explore optional detail, repeat answered questions, or reopen a settled decision without a revisit trigger. Batch related detailed questions into the next bounded portion.
 
 ## Final Synthesis
 
@@ -140,10 +186,10 @@ Ask the user to confirm or correct the synthesis. Confirmation ends the question
 
 ## Error Handling
 
-- **Too little initial context:** include a short `Brief` section as the first part of the same questionnaire rather than starting a separate interview.
-- **Questionnaire becomes excessive:** merge low-impact decisions, prefer outcome-level questions, and omit reversible implementation details. Preserve every material branch.
+- **Too little initial context:** put a short `Brief` section in Portion 1 and include the remaining anticipated directions in the coverage map rather than starting a separate interview.
+- **Questionnaire becomes excessive:** preserve the full coverage map, merge low-impact decisions, prefer outcome-level questions, omit reversible implementation details, and continue in bounded portions. Preserve every material branch.
 - **User answers in prose:** map prose to question numbers, show uncertain mappings, and continue without demanding a rigid form.
-- **User answers only part of the questionnaire:** synthesize answered items and return one batch containing only active material omissions.
+- **User answers only part of a portion:** update the ledger and return a smaller portion containing only active material omissions before expanding more branches.
 - **Evidence conflicts with an answer:** present the conflict and let the user decide; do not silently privilege the repository or the questionnaire response.
 - **Underlying plan changes mid-session:** rebuild affected branches and issue one delta questionnaire containing only newly material decisions.
 
@@ -163,17 +209,22 @@ Validate the skill structure with the standard skill validator and test the beha
 10. The agent stops after confirmation and does not implement the plan.
 11. A deliberately narrow initial framing still produces material questions from several independent perspectives.
 12. Broad exploration is filtered so low-impact or reversible implementation preferences do not bloat the questionnaire.
+13. A large conditional graph is exposed as a concise coverage map and asked in bounded adaptive portions.
+14. A later answer invalidates an earlier assumption and correctly triggers an explicit revisit.
+15. Question identifiers remain stable across portions and branch-state changes.
 
 Because this session does not authorize sub-agent delegation, forward-testing will use local structural validation and manually inspected transcript fixtures rather than sub-agent pressure tests.
 
 ## Success Criteria
 
 - The same repository source installs and runs in both Codex and Claude.
-- The first questionnaire contains all reasonably foreseeable material questions.
+- The initial coverage map contains all reasonably foreseeable lines of inquiry.
+- Detailed questions arrive in coherent, bounded, adaptive portions.
 - The agent explores the proposal in several genuinely different directions before converging on those questions.
 - Conditional questions clearly declare when they become relevant.
 - Answers can both activate and deactivate dependent questions.
 - Users never need to answer an inapplicable question.
 - Follow-ups are batched and limited to material exceptions.
+- Later answers can trigger transparent revisits without silently rewriting settled decisions.
 - The synthesis accurately separates selected, assumed, unresolved, and excluded decisions.
 - The skill never starts implementing the underlying plan without a separate explicit request.
