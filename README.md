@@ -34,6 +34,12 @@ npx skills ls -g -a codex -a claude-code
 
 `questionnaire-me` is inspired by Matt Pocock's MIT-licensed [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) and [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) skills. It changes the interaction model from a one-question-at-a-time interview to an up-front coverage map with adaptive questionnaire portions.
 
+### Third-party notice
+
+Copyright (c) Matt Pocock
+
+The upstream `grill-me` and `grilling` work is licensed under the MIT License.
+
 ## License
 
 MIT

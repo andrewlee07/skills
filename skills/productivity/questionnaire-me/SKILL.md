@@ -22,12 +22,16 @@ Before detailed questions, show a concise coverage map containing every anticipa
 
 ## Ask in adaptive portions
 
+- Begin every portion with concise answering instructions.
 - Ask high-leverage root decisions first.
 - Use coherent portions of roughly 15–25 questions; use fewer when questions require deep thought.
 - Number questions stably across all portions. Never renumber an earlier question.
 - For each question, state `Always` or `Relevant when ...`, bounded options when useful, one recommended answer, and why it matters.
-- Accept compact replies such as `Accept all recommendations except Q5=C and Q12=unsure`.
+- Normalize compact answers, prose, `unsure`, `N/A`, skipped questions, accepted recommendations, and uncertain mappings into the stable question identifiers.
+- Accept replies such as `Accept all recommendations except Q5=C and Q12=unsure`; treat explicit acceptance as an answer, `unsure` as unresolved, `N/A` as a possible applicability signal, and a skipped active required question as unanswered.
+- State any uncertain mapping and ask for clarification only when it changes material applicability.
 - After each portion, recompute the graph and show a compact ledger: `settled`, `active`, `inactive`, `pending`, `revisit`, and `new`.
+- If only part of a portion is answered, update the ledger and ask only the remaining active material omissions before expanding any branch.
 - Ask the smallest coherent next set of active material questions. Do not expand inactive branches to fill a portion.
 
 ## Apply conditional relevance
@@ -39,11 +43,23 @@ Before detailed questions, show a concise coverage map containing every anticipa
 - When a parent changes, recompute all descendants.
 - For `Accept all recommendations`, recursively apply recommendations to newly active questions until the graph is stable, and identify recommendations accepted without individual confirmation as assumptions in the ledger.
 - Surface incompatible active branches as contradictions; do not guess which answer wins.
-- Add an unforeseen direction under `new` and explain which answer revealed it.
+
+## Constrain new branches
+
+- Add a `new` branch only for an unanswered active required decision, a direct contradiction, free text that introduces a genuinely new material requirement or branch, or material ambiguity that prevents deciding applicability.
+- Do not create `new` branches for optional detail, repeats, or reopening a settled decision without a `revisit` trigger.
+- Add every `new` branch visibly to the coverage map, name the answer that revealed it, and ask its questions as a small coherent delta portion.
 
 ## Revisit earlier decisions
 
 Move an earlier answer to `revisit` when a later answer invalidates its condition, assumption, available options, or cross-direction consistency. Show the trigger and prior answer, then request confirmation or replacement in the next portion. Never silently rewrite decision history.
+
+## Recover compactly
+
+- Too little initial context: include a short `Brief` section in Portion 1.
+- Evidence conflicts with the user's answer: surface the conflict and let the user decide.
+- Materially ambiguous free text: state the interpretation and ask only when another interpretation changes applicability.
+- Underlying plan changes: rebuild the affected branches and issue a delta portion containing only newly material decisions.
 
 ## Finish
 
