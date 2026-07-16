@@ -10,7 +10,7 @@ Map the full decision space before converging. Expose all reasonably foreseeable
 ## Build the decision graph
 
 1. Read the conversation, relevant files, and available evidence. Do not ask for discoverable facts.
-2. Explore the proposal in genuinely different directions. Consider outcomes, non-goals, and success measures; users, affected non-users, roles, and ownership; identity, invitations, onboarding, and account lifecycle; happy, alternate, failure, recovery, and abuse paths; data, privacy, permissions, and trust; commercial model and billing; dependencies and degraded operation; accessibility, scale, security, safety, and compliance; rollout, migration, support, maintenance, and retirement; cost, reversibility, opportunity cost, counterfactuals, and second-order effects.
+2. Explore the proposal in genuinely different directions. Consider outcomes, non-goals, and success measures; users, affected non-users, roles, and ownership; identity, invitations, onboarding, and account lifecycle; happy, alternate, failure, recovery, and abuse paths; data, privacy, permissions, and trust; commercial model and billing; dependencies and degraded operation; accessibility, scale, security, safety, and compliance; rollout, migration, support, maintenance, and retirement; cost, reversibility, opportunity cost, counterfactuals, and second-order effects. When a user group or regulatory context makes them material, explicitly branch into consent, safeguarding, and retention or other data-lifecycle decisions.
 3. Keep only material decisions: answers that could change scope, behavior, architecture, risk, sequencing, or the success verdict. Omit reversible implementation details.
 4. Connect root decisions, conditional branches, mutual exclusions, and convergence points. Break cycles by combining decisions or promoting one to a root.
 
@@ -55,4 +55,4 @@ When no active material question or contradiction remains, summarize:
 - inactive branches and the answers that excluded them;
 - readiness as `ready`, `ready with stated assumptions`, or `not ready`.
 
-Ask the user to confirm or correct the synthesis. Do not implement the underlying plan without a separate explicit request.
+Ask the user to confirm or correct the synthesis. Do not implement the underlying plan. Confirmation alone does not authorize creating code, files, issues, tickets, or an implementation plan; each requires a separate explicit request.
