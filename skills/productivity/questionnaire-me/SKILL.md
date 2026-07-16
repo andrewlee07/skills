@@ -10,7 +10,7 @@ Map the full decision space before converging. Expose all reasonably foreseeable
 ## Build the decision graph
 
 1. Read the conversation, relevant files, and available evidence. Do not ask for discoverable facts.
-2. Explore the proposal in genuinely different directions. Consider outcomes and non-goals; users and affected non-users; happy, alternate, failure, recovery, and abuse paths; data, ownership, privacy, permissions, and trust; dependencies and degraded operation; accessibility, scale, security, safety, and compliance; rollout, migration, support, maintenance, and retirement; cost, reversibility, opportunity cost, counterfactuals, and second-order effects.
+2. Explore the proposal in genuinely different directions. Consider outcomes, non-goals, and success measures; users, affected non-users, roles, and ownership; identity, invitations, onboarding, and account lifecycle; happy, alternate, failure, recovery, and abuse paths; data, privacy, permissions, and trust; commercial model and billing; dependencies and degraded operation; accessibility, scale, security, safety, and compliance; rollout, migration, support, maintenance, and retirement; cost, reversibility, opportunity cost, counterfactuals, and second-order effects.
 3. Keep only material decisions: answers that could change scope, behavior, architecture, risk, sequencing, or the success verdict. Omit reversible implementation details.
 4. Connect root decisions, conditional branches, mutual exclusions, and convergence points. Break cycles by combining decisions or promoting one to a root.
 
@@ -35,8 +35,9 @@ Before detailed questions, show a concise coverage map containing every anticipa
 - **Activate** a question when its condition becomes true.
 - **deactivate** it when the condition becomes false; exclude its answer from synthesis but retain the answer provisionally in case the branch reactivates.
 - Keep it **pending** while its parent condition is unanswered or uncertain.
+- If the user answers a pending question early, retain the answer provisionally, exclude it from synthesis while pending, and apply it if the question later activates.
 - When a parent changes, recompute all descendants.
-- For `Accept all recommendations`, recursively apply recommendations to newly active questions until the graph is stable.
+- For `Accept all recommendations`, recursively apply recommendations to newly active questions until the graph is stable, and identify recommendations accepted without individual confirmation as assumptions in the ledger.
 - Surface incompatible active branches as contradictions; do not guess which answer wins.
 - Add an unforeseen direction under `new` and explain which answer revealed it.
 
