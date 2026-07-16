@@ -1,0 +1,4 @@
+interface:
+  display_name: "Questionnaire Me"
+  short_description: "Stress-test plans with an adaptive questionnaire"
+  default_prompt: "Use $questionnaire-me to map and question this plan before implementation."
